@@ -319,16 +319,18 @@ static void scene_node_render(struct wsm_render_list_entry *entry, const struct 
 		pixman_region32_subtract(&render_region, &render_region, &solid);
 		pixman_region32_fini(&solid);
 		if (!pixman_region32_empty(&render_region)) {
-			wsm_render_pass_add_rect(data->render_pass,
-				&(struct wsm_render_rect_options){
-					.box = dst_box,
-					.color = {
-						.r = rect->color[0], .g = rect->color[1],
-						.b = rect->color[2], .a = rect->color[3],
+			wsm_render_pass_add_round_rect(data->render_pass,
+				&(struct wsm_render_round_rect_options){
+					.base = {
+						.box = dst_box,
+						.color = {
+							.r = rect->color[0], .g = rect->color[1],
+							.b = rect->color[2], .a = rect->color[3],
+						},
+						.clip = &render_region,
 					},
 					.radii = { radii[0], radii[1], radii[2], radii[3] },
 					.corner_smoothness = 4.f,
-					.clip = &render_region,
 				});
 		}
 	}

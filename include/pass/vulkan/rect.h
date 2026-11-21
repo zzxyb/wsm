@@ -28,7 +28,7 @@
  * @param target Active wsm Vulkan render pass.
  * @param options Rectangle geometry, fill color, corner radii, and clipping options.
  */
-void wsm_vk_render_pass_add_rect(struct wlr_render_pass *target,
-	const struct wsm_render_rect_options *options);
+void wsm_vk_render_pass_add_round_rect(struct wlr_render_pass *target,
+	const struct wsm_render_round_rect_options *options);
 
 #endif // PASS_VULKAN_RECT_H

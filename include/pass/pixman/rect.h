@@ -21,7 +21,7 @@
  * @param pass Active wsm Pixman render pass.
  * @param options Rectangle geometry, color, radii, and clipping options.
  */
-void wsm_pixman_render_pass_add_rect(struct wlr_render_pass *pass,
-	const struct wsm_render_rect_options *options);
+void wsm_pixman_render_pass_add_round_rect(struct wlr_render_pass *pass,
+	const struct wsm_render_round_rect_options *options);
 
 #endif // PASS_PIXMAN_RECT_H

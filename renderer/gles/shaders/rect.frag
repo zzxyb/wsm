@@ -26,29 +26,7 @@ float cornerRadius(vec2 p, vec4 r) {
 	return mix(top, bottom, quadrant.y);
 }
 
-/*
- * Approximate signed distance field for a smooth rounded rectangle.
- *   p         – position relative to rectangle centre, in pixels
- *   half_size – (width/2, height/2)
- *   r         – per-corner radii: x=top_left, y=top_right,
- *                                 z=bottom_left, w=bottom_right
- *   n         – superellipse exponent; 4.0 is a practical default
- * Returns < 0 inside, 0 on the edge, > 0 outside.
- */
-float smoothRoundedRectSDF(vec2 p, vec2 half_size, vec4 r, float n) {
-	/* Pick radius for the quadrant this fragment falls in */
-	float rad = cornerRadius(p, r);
-	vec2 q = abs(p) - half_size + rad;
-	vec2 outside = max(q, 0.0);
-	float corner = pow(pow(outside.x, n) + pow(outside.y, n), 1.0 / n) - rad;
-	float inside = min(max(q.x, q.y), 0.0);
-	return corner + inside;
-}
-
-float cornerAxisAAPinch(vec2 p, vec2 half_size, vec4 r) {
-	float rad = cornerRadius(p, r);
-
-	vec2 q = abs(p) - half_size + rad;
+float cornerAxisAAPinch(vec2 q, float rad) {
 	vec2 dir = abs(q) / max(rad, 0.0001);
 	float axis = 1.0 - min(dir.x, dir.y);
 	return mix(1.0, 0.55, smoothstep(0.55, 0.98, axis));
@@ -59,7 +37,12 @@ void main() {
 	/* Convert UV [0,1] → pixel-space coordinates relative to rectangle centre */
 	vec2 p = (v_texcoord - 0.5) * size;
 
-	float dist = smoothRoundedRectSDF(p, half_size, radius, corner_smoothness);
+	float rad = cornerRadius(p, radius);
+	vec2 q = abs(p) - half_size + rad;
+	vec2 outside = max(q, 0.0);
+	float n = corner_smoothness;
+	float dist = pow(pow(outside.x, n) + pow(outside.y, n), 1.0 / n) - rad
+		+ min(max(q.x, q.y), 0.0);
 
 #ifdef HAS_DERIVATIVES
 	/* Keep the AA ramp in screen pixels, including transformed/scaled outputs. */
@@ -67,8 +50,10 @@ void main() {
 #else
 	float aa = 1.0;
 #endif
-	aa *= cornerAxisAAPinch(p, half_size, radius);
-	float alpha = 1.0 - smoothstep(-aa, aa, dist);
+	aa *= cornerAxisAAPinch(q, rad);
+	/* Fade into full coverage where the corner joins the ordinary rect. */
+	float corner = smoothstep(0.0, 1.0, min(q.x, q.y));
+	float alpha = 1.0 - corner * smoothstep(-aa, aa, dist);
 
 	/* color is premultiplied; scale all channels by the AA factor */
 	gl_FragColor = color * alpha;

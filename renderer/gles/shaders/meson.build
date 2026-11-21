@@ -9,9 +9,9 @@ shaders = [
 	'blur_up.frag',
 	'blur_round.frag',
 
-	'buffer_rgba.frag',
-	'buffer_rgbx.frag',
-	'buffer_external.frag',
+	'round_tex_rgba.frag',
+	'round_tex_rgbx.frag',
+	'round_tex_external.frag',
 	'common.vert',
 	'quad.frag',
 	'rect.vert',

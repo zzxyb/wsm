@@ -21,12 +21,10 @@
 /**
  * @brief Options for drawing one rounded rectangle.
  */
-struct wsm_render_rect_options {
-	struct wlr_box box; /**< Destination rectangle in buffer coordinates. */
-	struct wlr_render_color color; /**< Premultiplied RGBA fill color. */
+struct wsm_render_round_rect_options {
+	struct wlr_render_rect_options base; /**< Standard rectangle drawing options. */
 	float radii[4]; /**< Top-left, top-right, bottom-left, bottom-right radii in buffer pixels. */
 	float corner_smoothness; /**< Superellipse exponent; zero selects the default of 4. */
-	const pixman_region32_t *clip; /**< Optional buffer-coordinate clip region, or NULL. */
 };
 
 /**
@@ -35,7 +33,16 @@ struct wsm_render_rect_options {
  * @param options Rectangle geometry, color, radii, and clipping options.
  * @return true when the pass supports drawing the rectangle, false otherwise.
  */
-bool wsm_render_pass_add_rect(struct wlr_render_pass *pass,
-	const struct wsm_render_rect_options *options);
+bool wsm_render_pass_add_round_rect(struct wlr_render_pass *pass,
+	const struct wsm_render_round_rect_options *options);
+
+/**
+ * @brief Gets the rounded rectangle destination in buffer coordinates.
+ * @param options Rounded rectangle options. An empty box selects the full buffer.
+ * @param buffer Target buffer supplying the default dimensions.
+ * @param box Output destination rectangle.
+ */
+void wsm_render_round_rect_options_get_box(const struct wsm_render_round_rect_options *options,
+	const struct wlr_buffer *buffer, struct wlr_box *box);
 
 #endif // PASS_RECT_H

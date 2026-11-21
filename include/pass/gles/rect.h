@@ -21,7 +21,7 @@
  * @param pass Active wsm GLES2 render pass.
  * @param options Rectangle geometry, color, radii, and clipping options.
  */
-void wsm_gles2_render_pass_add_rect(struct wlr_render_pass *pass,
-	const struct wsm_render_rect_options *options);
+void wsm_gles2_render_pass_add_round_rect(struct wlr_render_pass *pass,
+	const struct wsm_render_round_rect_options *options);
 
 #endif // PASS_GLES_RECT_H

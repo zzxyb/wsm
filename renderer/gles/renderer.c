@@ -21,9 +21,9 @@
 #include "tex_rgbx_frag_src.h"
 #include "tex_external_frag_src.h"
 #include "round_tex_vert_src.h"
-#include "buffer_rgba_frag_src.h"
-#include "buffer_rgbx_frag_src.h"
-#include "buffer_external_frag_src.h"
+#include "round_tex_rgba_frag_src.h"
+#include "round_tex_rgbx_frag_src.h"
+#include "round_tex_external_frag_src.h"
 
 #include <assert.h>
 #include <stdint.h>
@@ -519,14 +519,14 @@ struct wsm_gles2_renderer *wsm_gles2_renderer_create(struct wsm_egl *egl) {
 	}
 
 	if (!init_buffer_shader(renderer, &renderer->shaders.buffer_rgba,
-			buffer_rgba_frag_src, "tex") ||
+			round_tex_rgba_frag_src, "tex") ||
 		!init_buffer_shader(renderer, &renderer->shaders.buffer_rgbx,
-			buffer_rgbx_frag_src, "tex")) {
+			round_tex_rgbx_frag_src, "tex")) {
 		goto error;
 	}
 	if (renderer->exts.OES_egl_image_external &&
 		!init_buffer_shader(renderer, &renderer->shaders.buffer_ext,
-			buffer_external_frag_src, "texture0")) {
+			round_tex_external_frag_src, "texture0")) {
 		goto error;
 	}
 

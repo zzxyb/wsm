@@ -1008,8 +1008,8 @@ static const struct wsm_render_pass_impl render_pass_impl = {
 	.capture = wsm_vk_render_pass_capture_blur,
 	.add_border = wsm_vk_render_pass_add_border,
 	.add_clear = wsm_vk_render_pass_add_clear,
-	.add_rect = wsm_vk_render_pass_add_rect,
-	.add_texture = wsm_vk_render_pass_add_texture,
+	.add_round_rect = wsm_vk_render_pass_add_round_rect,
+	.add_round_texture = wsm_vk_render_pass_add_round_texture,
 	.add_shadow = wsm_render_pass_add_cached_shadow,
 };
 

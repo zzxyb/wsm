@@ -1,3 +1,5 @@
+#extension GL_OES_EGL_image_external : require
+
 #ifdef GL_FRAGMENT_PRECISION_HIGH
 precision highp float;
 #else
@@ -5,7 +7,7 @@ precision mediump float;
 #endif
 
 varying vec2 v_texcoord;
-uniform sampler2D tex;
+uniform samplerExternalOES texture0;
 uniform float alpha;
 
 varying vec2 v_pos;
@@ -22,10 +24,11 @@ float cornerCoverage() {
 	float corner = sign(r) * sign(q.x) * sign(q.y);
 	float unit = max(r, 1.0);
 	vec2 normalized = q / unit;
-	float dist = pow(pow(normalized.x, 4.0) + pow(normalized.y, 4.0), 0.25) * unit - r;
+	vec2 squared = normalized * normalized;
+	float dist = sqrt(sqrt(dot(squared, squared))) * unit - r;
 	return mix(1.0, 1.0 - smoothstep(-1.0, 1.0, dist), corner);
 }
 
 void main() {
-	gl_FragColor = texture2D(tex, v_texcoord) * alpha * cornerCoverage();
+	gl_FragColor = texture2D(texture0, v_texcoord) * alpha * cornerCoverage();
 }

@@ -364,16 +364,20 @@ void wsm_gles2_render_pass_add_blur(struct wlr_render_pass *target,
 	glBindFramebuffer(GL_FRAMEBUFFER, target_fbo);
 	glViewport(0, 0, gles_target->buffer->base->width, gles_target->buffer->base->height);
 	glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
-	float radii[4] = {options->top_left_radius, options->top_right_radius,
-		options->bottom_left_radius, options->bottom_right_radius};
-	wsm_render_pass_add_texture(target, &(struct wlr_render_texture_options){
-		.texture = &blur->filtered->base,
-		.dst_box = options->dst_box,
-		.alpha = options->alpha,
-		.clip = &region,
-		.filter_mode = WLR_SCALE_FILTER_NEAREST,
-		.blend_mode = options->blend_mode,
-	}, radii);
+	wsm_render_pass_add_round_texture(target, &(struct wsm_render_round_texture_options){
+		.base = {
+			.texture = &blur->filtered->base,
+			.dst_box = options->dst_box,
+			.alpha = options->alpha,
+			.clip = &region,
+			.filter_mode = WLR_SCALE_FILTER_NEAREST,
+			.blend_mode = options->blend_mode,
+		},
+		.radii = {
+			options->top_left_radius, options->top_right_radius,
+			options->bottom_left_radius, options->bottom_right_radius,
+		},
+	});
 
 out:
 	glViewport(0, 0, gles_target->buffer->base->width, gles_target->buffer->base->height);

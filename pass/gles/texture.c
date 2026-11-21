@@ -13,20 +13,8 @@
 #define MAX_QUADS 86
 
 static void render(const struct wlr_box *box, const pixman_region32_t *clip, GLint attrib) {
-	pixman_region32_t region;
-	pixman_region32_init_rect(&region, box->x, box->y, box->width, box->height);
-
-	if (clip) {
-		pixman_region32_intersect(&region, &region, clip);
-	}
-
 	int rects_len;
-	const pixman_box32_t *rects = pixman_region32_rectangles(&region, &rects_len);
-	if (rects_len == 0) {
-		pixman_region32_fini(&region);
-		return;
-	}
-
+	const pixman_box32_t *rects = pixman_region32_rectangles(clip, &rects_len);
 	glEnableVertexAttribArray(attrib);
 
 	for (int i = 0; i < rects_len;) {
@@ -58,7 +46,6 @@ static void render(const struct wlr_box *box, const pixman_region32_t *clip, GLi
 
 	glDisableVertexAttribArray(attrib);
 
-	pixman_region32_fini(&region);
 }
 
 static void set_proj_matrix(GLint loc, float proj[9], const struct wlr_box *box) {
@@ -90,8 +77,10 @@ static void set_tex_matrix(GLint loc, enum wl_output_transform trans,
 	glUniformMatrix3fv(loc, 1, GL_FALSE, tex_matrix);
 }
 
-void wsm_gles2_render_pass_add_texture(struct wlr_render_pass *wlr_pass,
-		const struct wlr_render_texture_options *options, const float *radii) {
+void wsm_gles2_render_pass_add_round_texture(struct wlr_render_pass *wlr_pass,
+		const struct wsm_render_round_texture_options *round_options) {
+	const struct wlr_render_texture_options *options = &round_options->base;
+	const float *radii = round_options->radii;
 	struct wsm_gles2_render_pass *pass = wlr_gles2_render_pass_from_render_pass(wlr_pass);
 	struct wsm_gles2_renderer *renderer = pass->buffer->renderer;
 	struct wsm_gles2_texture *texture = wsm_gles2_texture_from_texture(options->texture);

@@ -638,17 +638,19 @@ static void scene_node_render(struct wsm_render_list_entry *entry, const struct 
 	wsm_scene_buffer_get_corner_radii(scene_buffer, data, radii);
 	if (scene_buffer->is_single_pixel_buffer) {
 		// Render the buffer as a rect, this is likely to be more efficient
-		wsm_render_pass_add_rect(data->render_pass, &(struct wsm_render_rect_options){
-			.box = dst_box,
-			.radii = {radii[0], radii[1], radii[2], radii[3]},
-			.color = {
-				.r = (float)scene_buffer->single_pixel_buffer_color[0] / (float)UINT32_MAX,
-				.g = (float)scene_buffer->single_pixel_buffer_color[1] / (float)UINT32_MAX,
-				.b = (float)scene_buffer->single_pixel_buffer_color[2] / (float)UINT32_MAX,
-				.a = (float)scene_buffer->single_pixel_buffer_color[3] /
-					(float)UINT32_MAX * scene_buffer->opacity,
+		wsm_render_pass_add_round_rect(data->render_pass, &(struct wsm_render_round_rect_options){
+			.base = {
+				.box = dst_box,
+				.color = {
+					.r = (float)scene_buffer->single_pixel_buffer_color[0] / (float)UINT32_MAX,
+					.g = (float)scene_buffer->single_pixel_buffer_color[1] / (float)UINT32_MAX,
+					.b = (float)scene_buffer->single_pixel_buffer_color[2] / (float)UINT32_MAX,
+					.a = (float)scene_buffer->single_pixel_buffer_color[3] /
+						(float)UINT32_MAX * scene_buffer->opacity,
+				},
+				.clip = &render_region,
 			},
-			.clip = &render_region,
+			.radii = {radii[0], radii[1], radii[2], radii[3]},
 		});
 		goto done;
 	}
@@ -676,25 +678,28 @@ static void scene_node_render(struct wsm_render_list_entry *entry, const struct 
 		WLR_COLOR_TRANSFER_FUNCTION_SRGB, &srgb_lum);
 	float luminance_multiplier = get_luminance_multiplier(&src_lum, &srgb_lum);
 
-	wsm_render_pass_add_texture(data->render_pass, &(struct wlr_render_texture_options){
-		.texture = texture,
-		.src_box = scene_buffer->src_box,
-		.dst_box = dst_box,
-		.transform = transform,
-		.clip = &render_region,
-		.alpha = &scene_buffer->opacity,
-		.filter_mode = scene_buffer->filter_mode,
-		.blend_mode = !data->output->scene->calculate_visibility ||
-				!pixman_region32_empty(&opaque) ?
-			WLR_RENDER_BLEND_MODE_PREMULTIPLIED : WLR_RENDER_BLEND_MODE_NONE,
-		.transfer_function = scene_buffer->transfer_function,
-		.primaries = scene_buffer->primaries != 0 ? &primaries : NULL,
-		.color_encoding = scene_buffer->color_encoding,
-		.color_range = scene_buffer->color_range,
-		.luminance_multiplier = &luminance_multiplier,
-		.wait_timeline = scene_buffer->wait_timeline,
-		.wait_point = scene_buffer->wait_point,
-	}, radii);
+	wsm_render_pass_add_round_texture(data->render_pass, &(struct wsm_render_round_texture_options){
+		.base = {
+			.texture = texture,
+			.src_box = scene_buffer->src_box,
+			.dst_box = dst_box,
+			.transform = transform,
+			.clip = &render_region,
+			.alpha = &scene_buffer->opacity,
+			.filter_mode = scene_buffer->filter_mode,
+			.blend_mode = !data->output->scene->calculate_visibility ||
+					!pixman_region32_empty(&opaque) ?
+				WLR_RENDER_BLEND_MODE_PREMULTIPLIED : WLR_RENDER_BLEND_MODE_NONE,
+			.transfer_function = scene_buffer->transfer_function,
+			.primaries = scene_buffer->primaries != 0 ? &primaries : NULL,
+			.color_encoding = scene_buffer->color_encoding,
+			.color_range = scene_buffer->color_range,
+			.luminance_multiplier = &luminance_multiplier,
+			.wait_timeline = scene_buffer->wait_timeline,
+			.wait_point = scene_buffer->wait_point,
+		},
+		.radii = {radii[0], radii[1], radii[2], radii[3]},
+	});
 
 	struct wsm_scene_output_sample_event sample_event = {
 		.output = data->output,

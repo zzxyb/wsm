@@ -160,8 +160,6 @@ void wsm_pixman_render_pass_add_blur(struct wlr_render_pass *target,
 	if (!allocate(&result, o->dst_box.width, o->dst_box.height)) {
 		goto done;
 	}
-	float radii[4] = {
-		o->top_left_radius, o->top_right_radius, o->bottom_left_radius, o->bottom_right_radius};
 	for (int y = 0; y < result.height; y++) {
 		for (int x = 0; x < result.width; x++) {
 			float color[4];
@@ -200,14 +198,20 @@ void wsm_pixman_render_pass_add_blur(struct wlr_render_pass *target,
 	if (!filtered->image) {
 		goto done;
 	}
-	wsm_render_pass_add_texture(target, &(struct wlr_render_texture_options){
-		.texture = &filtered->base,
-		.dst_box = o->dst_box,
-		.alpha = o->alpha,
-		.clip = o->clip,
-		.filter_mode = WLR_SCALE_FILTER_NEAREST,
-		.blend_mode = o->blend_mode,
-	}, radii);
+	wsm_render_pass_add_round_texture(target, &(struct wsm_render_round_texture_options){
+		.base = {
+			.texture = &filtered->base,
+			.dst_box = o->dst_box,
+			.alpha = o->alpha,
+			.clip = o->clip,
+			.filter_mode = WLR_SCALE_FILTER_NEAREST,
+			.blend_mode = o->blend_mode,
+		},
+		.radii = {
+			o->top_left_radius, o->top_right_radius,
+			o->bottom_left_radius, o->bottom_right_radius,
+		},
+	});
 done:
 	if (mapped) {
 		wlr_buffer_end_data_ptr_access(texture->buffer);

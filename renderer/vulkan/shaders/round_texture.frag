@@ -70,7 +70,8 @@ float cornerCoverage() {
 	float corner = sign(r) * sign(q.x) * sign(q.y);
 	float unit = max(r, 1.0);
 	vec2 normalized = q / unit;
-	float dist = pow(pow(normalized.x, 4.0) + pow(normalized.y, 4.0), 0.25) * unit - r;
+	vec2 squared = normalized * normalized;
+	float dist = sqrt(sqrt(dot(squared, squared))) * unit - r;
 	return mix(1.0, 1.0 - smoothstep(-1.0, 1.0, dist), corner);
 }
 
