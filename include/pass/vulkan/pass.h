@@ -134,4 +134,29 @@ bool wsm_vk_render_pass_use_texture(struct wsm_vk_render_pass *pass,
 bool wsm_vk_render_pass_use_texture_write(struct wsm_vk_render_pass *pass,
 	struct wsm_vk_texture *texture);
 
+/**
+ * @brief Converts a premultiplied sRGB color component to linear space.
+ * @param non_linear Premultiplied sRGB component.
+ * @param alpha Alpha used to unpremultiply and reapply coverage.
+ * @return Premultiplied linear component, or zero when alpha is zero.
+ */
+float color_to_linear_premult(float non_linear, float alpha);
+
+/**
+ * @brief Converts a Pixman box to a Vulkan offset and extent.
+ * @param box Source box in buffer coordinates.
+ * @param rect Output Vulkan rectangle.
+ */
+void convert_pixman_box_to_vk_rect(const pixman_box32_t *box, VkRect2D *rect);
+
+/**
+ * @brief Records a modified rectangle for the output pass.
+ * @details Updates the accumulated region when rendering uses an intermediate
+ *              blending image.
+ * @param pass Vulkan render pass recording the update.
+ * @param box Modified rectangle in buffer coordinates.
+ */
+void render_pass_mark_box_updated(struct wsm_vk_render_pass *pass,
+	const pixman_box32_t *box);
+
 #endif // PASS_VULKAN_PASS_H

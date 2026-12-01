@@ -1,0 +1,30 @@
+/* SPDX-License-Identifier: MIT */
+
+/**
+ * @file        clear.h
+ * @brief       GLES2 render pass clear callback.
+ * @details     Clears a buffer region using glClearColor() and glClear().
+ * @author      YaoBing Xiao
+ * @date        2026-11-30
+ * @version     v1.0
+ * @par Copyright(c):
+ *              See LICENSE for wsm copyright and license.
+ * @par History:
+ *      version: v1.0, YaoBing Xiao, 2026-11-30, initial version\n
+ */
+
+#ifndef PASS_GLES_CLEAR_H
+#define PASS_GLES_CLEAR_H
+
+#include "pass/clear.h"
+
+/**
+ * @brief Replaces pixels in a GLES2 render target with an opaque RGB color.
+ * @param pass Active wsm GLES2 render pass.
+ * @param options Destination geometry, color, and optional clipping.
+ * @return true on success, including an empty region, or false on failure.
+ */
+bool wsm_gles2_render_pass_add_clear(struct wlr_render_pass *pass,
+	const struct wsm_render_clear_options *options);
+
+#endif

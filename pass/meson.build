@@ -12,6 +12,9 @@ wsm_sources += files(
 	'blur.c',
 	'gles/blur.c',
 	'pixman/blur.c',
+	'clear.c',
+	'gles/clear.c',
+	'pixman/clear.c',
 	'rect.c',
 	'border.c',
 	'shadow.c',
@@ -28,6 +31,7 @@ wsm_sources += files(
 if have_vulkan
 	wsm_sources += files(
 		'vulkan/pass.c',
+		'vulkan/clear.c',
 		'vulkan/rect.c',
 		'vulkan/texture.c',
 		'vulkan/border.c',

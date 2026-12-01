@@ -1,3 +1,4 @@
+#include "pass/vulkan/clear.h"
 #include "pass/vulkan/blit.h"
 #include "pass/vulkan/copy.h"
 #include "pass/vulkan/blur.h"
@@ -57,7 +58,7 @@ static void bind_pipeline(struct wsm_vk_render_pass *pass, VkPipeline pipeline) 
 	pass->bound_pipeline = pipeline;
 }
 
-static void convert_pixman_box_to_vk_rect(const pixman_box32_t *box, VkRect2D *rect) {
+void convert_pixman_box_to_vk_rect(const pixman_box32_t *box, VkRect2D *rect) {
 	*rect = (VkRect2D){
 		.offset = { .x = box->x1, .y = box->y1 },
 		.extent = { .width = box->x2 - box->x1, .height = box->y2 - box->y1 },
@@ -68,7 +69,7 @@ static float color_to_linear(float non_linear) {
 	return pow(non_linear, 2.2);
 }
 
-static float color_to_linear_premult(float non_linear, float alpha) {
+float color_to_linear_premult(float non_linear, float alpha) {
 	return (alpha == 0) ? 0 : color_to_linear(non_linear / alpha) * alpha;
 }
 
@@ -646,7 +647,7 @@ error:
 	return false;
 }
 
-static void render_pass_mark_box_updated(struct wsm_vk_render_pass *pass,
+void render_pass_mark_box_updated(struct wsm_vk_render_pass *pass,
 		const pixman_box32_t *box) {
 	if (!pass->two_pass) {
 		return;
@@ -1006,6 +1007,7 @@ static const struct wsm_render_pass_impl render_pass_impl = {
 	.add_blur = wsm_vk_render_pass_add_blur,
 	.capture = wsm_vk_render_pass_capture_blur,
 	.add_border = wsm_vk_render_pass_add_border,
+	.add_clear = wsm_vk_render_pass_add_clear,
 	.add_rect = wsm_vk_render_pass_add_rect,
 	.add_texture = wsm_vk_render_pass_add_texture,
 	.add_shadow = wsm_render_pass_add_cached_shadow,
