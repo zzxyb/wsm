@@ -1,3 +1,4 @@
+#include "pass/pixman/clear.h"
 #include "pass/pixman/blit.h"
 #include "pass/pixman/copy.h"
 #include "pass/pixman/blur.h"
@@ -233,6 +234,7 @@ static const struct wsm_render_pass_impl render_pass_impl = {
 	.add_blur = wsm_pixman_render_pass_add_blur,
 	.capture = wsm_pixman_render_pass_capture_blur,
 	.add_border = wsm_pixman_render_pass_add_border,
+	.add_clear = wsm_pixman_render_pass_add_clear,
 	.add_rect = wsm_pixman_render_pass_add_rect,
 	.add_texture = wsm_pixman_render_pass_add_texture,
 	.add_shadow = wsm_render_pass_add_cached_shadow,

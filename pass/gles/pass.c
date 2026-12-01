@@ -1,3 +1,4 @@
+#include "pass/gles/clear.h"
 #include "pass/gles/blit.h"
 #include "pass/gles/copy.h"
 #include "pass/gles/blur.h"
@@ -297,6 +298,7 @@ static const struct wsm_render_pass_impl render_pass_impl = {
 	.add_blur = wsm_gles2_render_pass_add_blur,
 	.capture = wsm_gles2_render_pass_capture_blur,
 	.add_border = wsm_gles2_render_pass_add_border,
+	.add_clear = wsm_gles2_render_pass_add_clear,
 	.add_rect = wsm_gles2_render_pass_add_rect,
 	.add_texture = wsm_gles2_render_pass_add_texture,
 	.add_shadow = wsm_render_pass_add_cached_shadow,
