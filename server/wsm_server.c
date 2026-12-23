@@ -2,6 +2,7 @@
 #include "pass/copy.h"
 #include "pass/blit.h"
 #include "util/wsm_log.h"
+#include "util/wsm_desktop.h"
 #include <wlr/render/drm_format_set.h>
 #include <drm_fourcc.h>
 #include "scene/wsm_scene.h"
@@ -16,6 +17,7 @@
 #include "node/wsm_scene_border.h"
 #include "node/wsm_scene_shadow.h"
 #include "node/wsm_scene_blur.h"
+#include "node/wsm_scene_text.h"
 #include "scene/wsm_scene_xdg_surface.h"
 
 #include <assert.h>
@@ -616,6 +618,37 @@ static void server_cursor_frame(struct wl_listener *listener, void *data) {
 		wl_container_of(listener, server, cursor_frame);
 	/* Notify the client with pointer focus of the frame event. */
 	wlr_seat_pointer_notify_frame(server->seat);
+}
+
+static void create_text_demo(struct tinywl_server *server,
+		struct wsm_desktop_interface *font) {
+	char label[] = "<b>WSM</b> · Scene text demo";
+	float foreground[4] = {1.f, 1.f, 1.f, 1.f};
+	struct wsm_scene_text *text = wsm_scene_text_create(server->scene->tree,
+		font, label, foreground, true);
+	if (text == NULL) {
+		wsm_log(WSM_ERROR, "Could not create text demo");
+		return;
+	}
+
+	struct wsm_scene_node *node = &text->base->node;
+	struct wsm_scene_node *root = &server->scene->tree->node;
+	if (!wsm_scene_node_is_text(node) || wsm_scene_text_from_node(node) != text ||
+			wsm_scene_node_is_text(root) || wsm_scene_text_from_node(root) != NULL) {
+		wsm_log(WSM_ERROR, "Text demo: scene node lookup failed");
+		wsm_scene_node_destroy(node);
+		return;
+	}
+
+	wsm_scene_node_set_position(node, 32, 256);
+	wsm_scene_text_ensure_buffer(text);
+	if (text->base->buffer == NULL) {
+		wsm_log(WSM_ERROR, "Text demo: could not render the backing buffer");
+		wsm_scene_node_destroy(node);
+		return;
+	}
+
+	wsm_log(WSM_INFO, "Text demo: node lookup and backing buffer verified");
 }
 
 /* A single stationary panel filters Wayland windows below it and passes input
@@ -1617,6 +1650,12 @@ int main(int argc, char *argv[]) {
 		return 1;
 	}
 
+	struct wsm_desktop_interface text_demo_font = {
+		.font_description = pango_font_description_from_string("Sans 24"),
+	};
+	update_font_height(&text_demo_font);
+	create_text_demo(&server, &text_demo_font);
+
 	/* Set the WAYLAND_DISPLAY environment variable to our socket and run the
 	 * startup command if requested. */
 	setenv("WAYLAND_DISPLAY", socket, true);
@@ -1659,6 +1698,7 @@ int main(int argc, char *argv[]) {
 		output_destroy(&output->destroy, NULL);
 	}
 	wsm_scene_node_destroy(&server.scene->tree->node);
+	pango_font_description_free(text_demo_font.font_description);
 	wlr_xcursor_manager_destroy(server.cursor_mgr);
 	wlr_cursor_destroy(server.cursor);
 	wlr_allocator_destroy(server.allocator);
