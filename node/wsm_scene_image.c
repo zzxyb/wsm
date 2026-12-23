@@ -26,7 +26,7 @@ struct cairo_buffer {
 
 struct image_buffer {
 	struct wl_listener outputs_update;
-	struct wl_listener destroy;
+	struct wlr_addon addon;
 	struct wsm_scene_image props;
 	struct cairo_buffer *buffer;
 	char *path;
@@ -90,17 +90,44 @@ static void update_source_box(struct image_buffer *buffer) {
 		.height = buffer->image_height,
 	};
 
-	wsm_scene_buffer_set_source_box(buffer->props.buffer, &source_box);
+	wsm_scene_buffer_set_source_box(buffer->props.base, &source_box);
 }
 
-static void handle_destroy(struct wl_listener *listener, void *data) {
-	struct image_buffer *buffer = wl_container_of(listener, buffer, destroy);
+static void image_addon_destroy(struct wlr_addon *addon) {
+	struct image_buffer *buffer = wl_container_of(addon, buffer, addon);
 
 	wl_list_remove(&buffer->outputs_update.link);
-	wl_list_remove(&buffer->destroy.link);
+	wlr_addon_finish(addon);
 
 	free(buffer->path);
 	free(buffer);
+}
+
+static const struct wlr_addon_interface image_addon_impl = {
+	.name = "wsm_scene_image",
+	.destroy = image_addon_destroy,
+};
+
+static struct wlr_addon *find_image_addon(struct wsm_scene_node *node) {
+	if (node == NULL) {
+		return NULL;
+	}
+
+	return wlr_addon_find(&node->addons, node, &image_addon_impl);
+}
+
+bool wsm_scene_node_is_image(struct wsm_scene_node *node) {
+	return find_image_addon(node) != NULL;
+}
+
+struct wsm_scene_image *wsm_scene_image_from_node(struct wsm_scene_node *node) {
+	struct wlr_addon *addon = find_image_addon(node);
+	if (addon == NULL) {
+		return NULL;
+	}
+
+	struct image_buffer *buffer = wl_container_of(addon, buffer, addon);
+	return &buffer->props;
 }
 
 static void handle_outputs_update(struct wl_listener *listener, void *data) {
@@ -150,7 +177,7 @@ struct wsm_scene_image *wsm_scene_image_create(struct wsm_scene_tree *parent,
 		return NULL;
 	}
 
-	buffer->props.buffer = node;
+	buffer->props.base = node;
 	wsm_scene_buffer_set_filter_mode(node, WLR_SCALE_FILTER_BILINEAR);
 	if (!path) {
 		free(buffer);
@@ -164,17 +191,17 @@ struct wsm_scene_image *wsm_scene_image_create(struct wsm_scene_tree *parent,
 	buffer->dest_height = height;
 	buffer->props.alpha = alpha;
 
-	buffer->destroy.notify = handle_destroy;
-	wl_signal_add(&node->node.events.destroy, &buffer->destroy);
 	buffer->outputs_update.notify = handle_outputs_update;
 	wl_signal_add(&node->events.outputs_update, &buffer->outputs_update);
+	wlr_addon_init(&buffer->addon, &node->node.addons, &node->node,
+		&image_addon_impl);
 	wsm_scene_image_load(&buffer->props, path);
 	wsm_scene_buffer_set_dest_size(node, width, height);
 	return &buffer->props;
 }
 
 void wsm_scene_image_update_alpha(struct wsm_scene_image *node, float alpha) {
-	node->buffer->opacity = alpha;
+	node->base->opacity = alpha;
 }
 
 void handle_jpeg_error(j_common_ptr cinfo) {
@@ -420,10 +447,10 @@ static bool reload_image_buffer(struct image_buffer *image_buffer) {
 	wlr_buffer_init(&buffer->base, &cairo_buffer_impl,
 		cairo_image_surface_get_width(buffer->surface),
 		cairo_image_surface_get_height(buffer->surface));
-	wsm_scene_buffer_set_buffer(image_buffer->props.buffer, &buffer->base);
+	wsm_scene_buffer_set_buffer(image_buffer->props.base, &buffer->base);
 	wlr_buffer_drop(&buffer->base);
 	update_source_box(image_buffer);
-	wsm_scene_buffer_set_dest_size(image_buffer->props.buffer,
+	wsm_scene_buffer_set_dest_size(image_buffer->props.base,
 		image_buffer->dest_width > 0 ? image_buffer->dest_width :
 			image_buffer->props.width,
 		image_buffer->dest_height > 0 ? image_buffer->dest_height :
@@ -434,11 +461,11 @@ static bool reload_image_buffer(struct image_buffer *image_buffer) {
 void wsm_scene_image_set_size(struct wsm_scene_image *node, int width, int height) {
 	struct image_buffer *image_buffer = wl_container_of(node, image_buffer, props);
 	assert(image_buffer);
-	if (node->buffer->dst_width == width &&
-		node->buffer->dst_height == height) {
+	if (node->base->dst_width == width &&
+		node->base->dst_height == height) {
 		return;
 	}
 	image_buffer->dest_width = width;
 	image_buffer->dest_height = height;
-	wsm_scene_buffer_set_dest_size(node->buffer, width, height);
+	wsm_scene_buffer_set_dest_size(node->base, width, height);
 }

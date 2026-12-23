@@ -5,6 +5,18 @@
  * @brief       Scene node for displaying images loaded from files.
  * @details     This file defines image scene state and helpers for loading
  *              PNG, JPG, SVG, and XPM files into Cairo surfaces or textures.
+ *
+ * @par Upstream:
+ *              Uses wlroots buffers and addons; see LICENSE.wlroots in the
+ *              project root.
+ *
+ * @author      YaoBing Xiao
+ * @date        2026-12-23
+ * @version     v1.0
+ * @par Copyright(c):
+ *              See LICENSE for wsm copyright and license.
+ * @par History:
+ *      version: v1.0, YaoBing Xiao, 2026-12-23, initial version\n
  */
 
 #ifndef NODE_WSM_SCENE_IMAGE_H
@@ -23,7 +35,7 @@ typedef struct _cairo_surface cairo_surface_t;
  * @details Destroying the buffer node also destroys the image.
  */
 struct wsm_scene_image {
-	struct wsm_scene_buffer *buffer; /**< Scene buffer node used for rendering and rounded clipping. */
+	struct wsm_scene_buffer *base; /**< Scene buffer node used for rendering and rounded clipping. */
 
 	int width; /**< Image width in logical pixels. */
 	int height; /**< Image height in logical pixels. */
@@ -42,6 +54,20 @@ struct wsm_scene_image {
  */
 struct wsm_scene_image *wsm_scene_image_create(struct wsm_scene_tree *parent,
 	int width, int height, char *path, float alpha);
+
+/**
+ * @brief Tests whether a scene node belongs to an image node.
+ * @param node Scene node to check, or NULL.
+ * @return True for an image node's scene buffer, false otherwise.
+ */
+bool wsm_scene_node_is_image(struct wsm_scene_node *node);
+
+/**
+ * @brief Retrieves the image node associated with a scene node.
+ * @param node Scene node to look up, or NULL.
+ * @return Associated image node, or NULL if there is none.
+ */
+struct wsm_scene_image *wsm_scene_image_from_node(struct wsm_scene_node *node);
 
 /**
  * @brief Sets the scene buffer opacity.
