@@ -54,6 +54,9 @@ jobs:
           pixman \
           lcms2 \
           libxkbcommon \
+          libxpm \
+          libjpeg-turbo \
+          librsvg \
 
     - name: Install wlframe
       run: |

@@ -122,6 +122,9 @@ xkbcommon = dependency('xkbcommon',
 		'enable-xkbregistry=false',
 	],
 )
+xpm = dependency('xpm')
+jpeg = dependency('libjpeg')
+rsvg = dependency('librsvg-2.0')
 math = cc.find_library('m')
 rt = cc.find_library('rt')
 
@@ -229,6 +232,9 @@ wsm_deps = [
 	pixman,
 	lcms2,
 	xkbcommon,
+	rsvg,
+	jpeg,
+	xpm,
 ]
 
 if have_vulkan
