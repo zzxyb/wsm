@@ -6,4 +6,5 @@ wsm_sources += files(
 	'wsm_scene_border.c',
 	'wsm_scene_shadow.c',
 	'wsm_scene_buffer.c',
+	'wsm_scene_image.c',
 )
