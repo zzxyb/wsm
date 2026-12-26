@@ -8,4 +8,5 @@ wsm_sources += files(
 	'wsm_scene_buffer.c',
 	'wsm_scene_image.c',
 	'wsm_scene_text.c',
+	'wsm_node_descriptor.c',
 )
