@@ -46,14 +46,8 @@ struct wsm_render_pass_impl {
 		const pixman_region32_t *damage); /**< Creates or updates a snapshot of the render target. */
 	void (*add_border)(struct wlr_render_pass *pass,
 		const struct wsm_render_border_options *options); /**< Draws an inset rounded border. */
-	/**
-	 * @brief Clears a region of the destination to an opaque RGB color.
-	 * @param pass Active backend render pass.
-	 * @param options Borrowed destination geometry, color, and optional clipping.
-	 * @return true on success, including an empty region, or false on failure.
-	 */
 	bool (*add_clear)(struct wlr_render_pass *pass,
-		const struct wsm_render_clear_options *options);
+		const struct wsm_render_clear_options *options); /**< Clears a region to an RGBA color. */
 	void (*add_rect)(struct wlr_render_pass *pass,
 		const struct wsm_render_rect_options *options); /**< Draws a rounded rectangle. */
 	void (*add_texture)(struct wlr_render_pass *pass,
