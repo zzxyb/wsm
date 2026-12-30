@@ -1,6 +1,8 @@
 # wsm
 wsm is an pc and Mobile Phone [Wayland] compositor for lychee.
 
+Join [#wsm on Matrix](https://matrix.to/#/#wsm-wayland:matrix.org) to ask questions, share ideas, and discuss wsm development.
+
 ## Contributing to wsm
 
 Please refer to the [contributing document](CONTRIBUTING.md) for everything you need to know to get started contributing to wsm.
