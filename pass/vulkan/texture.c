@@ -13,7 +13,9 @@
 #include <wlr/util/transform.h>
 
 void wsm_vk_render_pass_add_texture(struct wlr_render_pass *wlr_pass,
-		const struct wlr_render_texture_options *options, const float radii[static 4]) {
+		const struct wsm_render_texture_options *opts) {
+	const struct wlr_render_texture_options *options = &opts->base;
+	const float *radii = opts->radii;
 	struct wsm_vk_render_pass *pass = wsm_vk_render_pass_from_render_pass(wlr_pass);
 	struct wsm_vk_renderer *renderer = pass->renderer;
 	VkCommandBuffer cb = pass->command_buffer->vk;

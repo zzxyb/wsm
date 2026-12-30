@@ -4,15 +4,16 @@
 #include <math.h>
 
 bool wsm_render_pass_add_texture(struct wlr_render_pass *pass,
-	const struct wlr_render_texture_options *options, const float radii[static 4]) {
+	const struct wsm_render_texture_options *options) {
+	const float *radii = options->radii;
 	if (radii[0] == 0 && radii[1] == 0 && radii[2] == 0 && radii[3] == 0) {
-		wlr_render_pass_add_texture(pass, options);
+		wlr_render_pass_add_texture(pass, &options->base);
 	} else {
 		const struct wsm_render_pass_impl *impl = wsm_render_pass_get_impl(pass);
 		if (!impl || !impl->add_texture) {
 			return false;
 		}
-		impl->add_texture(pass, options, radii);
+		impl->add_texture(pass, options);
 	}
 	return true;
 }

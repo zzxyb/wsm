@@ -7,7 +7,9 @@
 #include <stdint.h>
 
 void wsm_pixman_render_pass_add_texture(struct wlr_render_pass *wlr_pass,
-		const struct wlr_render_texture_options *options, const float *radii) {
+		const struct wsm_render_texture_options *opts) {
+	const struct wlr_render_texture_options *options = &opts->base;
+	const float *radii = opts->radii;
 	struct wsm_pixman_render_pass *pass = wsm_pixman_render_pass_from_render_pass(wlr_pass);
 	struct wsm_pixman_texture *texture = wsm_pixman_texture_from_texture(options->texture);
 	struct wsm_pixman_buffer *buffer = pass->buffer;

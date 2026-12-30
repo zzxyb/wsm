@@ -676,25 +676,28 @@ static void scene_node_render(struct wsm_render_list_entry *entry, const struct 
 		WLR_COLOR_TRANSFER_FUNCTION_SRGB, &srgb_lum);
 	float luminance_multiplier = get_luminance_multiplier(&src_lum, &srgb_lum);
 
-	wsm_render_pass_add_texture(data->render_pass, &(struct wlr_render_texture_options){
-		.texture = texture,
-		.src_box = scene_buffer->src_box,
-		.dst_box = dst_box,
-		.transform = transform,
-		.clip = &render_region,
-		.alpha = &scene_buffer->opacity,
-		.filter_mode = scene_buffer->filter_mode,
-		.blend_mode = !data->output->scene->calculate_visibility ||
-				!pixman_region32_empty(&opaque) ?
-			WLR_RENDER_BLEND_MODE_PREMULTIPLIED : WLR_RENDER_BLEND_MODE_NONE,
-		.transfer_function = scene_buffer->transfer_function,
-		.primaries = scene_buffer->primaries != 0 ? &primaries : NULL,
-		.color_encoding = scene_buffer->color_encoding,
-		.color_range = scene_buffer->color_range,
-		.luminance_multiplier = &luminance_multiplier,
-		.wait_timeline = scene_buffer->wait_timeline,
-		.wait_point = scene_buffer->wait_point,
-	}, radii);
+	wsm_render_pass_add_texture(data->render_pass, &(struct wsm_render_texture_options){
+		.base = {
+			.texture = texture,
+			.src_box = scene_buffer->src_box,
+			.dst_box = dst_box,
+			.transform = transform,
+			.clip = &render_region,
+			.alpha = &scene_buffer->opacity,
+			.filter_mode = scene_buffer->filter_mode,
+			.blend_mode = !data->output->scene->calculate_visibility ||
+					!pixman_region32_empty(&opaque) ?
+				WLR_RENDER_BLEND_MODE_PREMULTIPLIED : WLR_RENDER_BLEND_MODE_NONE,
+			.transfer_function = scene_buffer->transfer_function,
+			.primaries = scene_buffer->primaries != 0 ? &primaries : NULL,
+			.color_encoding = scene_buffer->color_encoding,
+			.color_range = scene_buffer->color_range,
+			.luminance_multiplier = &luminance_multiplier,
+			.wait_timeline = scene_buffer->wait_timeline,
+			.wait_point = scene_buffer->wait_point,
+		},
+		.radii = {radii[0], radii[1], radii[2], radii[3]},
+	});
 
 	struct wsm_scene_output_sample_event sample_event = {
 		.output = data->output,

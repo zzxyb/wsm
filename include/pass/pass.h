@@ -25,6 +25,7 @@
 #include "pass/copy.h"
 #include "pass/rect.h"
 #include "pass/shadow.h"
+#include "pass/texture.h"
 
 /**
  * @brief Virtual operations implemented by a render pass backend.
@@ -56,7 +57,7 @@ struct wsm_render_pass_impl {
 	void (*add_rect)(struct wlr_render_pass *pass,
 		const struct wsm_render_rect_options *options); /**< Draws a rounded rectangle. */
 	void (*add_texture)(struct wlr_render_pass *pass,
-		const struct wlr_render_texture_options *options, const float *radii); /**< Draws a texture with rounded corners. */
+		const struct wsm_render_texture_options *options); /**< Draws a texture with rounded corners. */
 	void (*add_shadow)(struct wsm_scene_shadow *shadow,
 		const struct wsm_render_data *data, const pixman_region32_t *clip, int x, int y); /**< Draws a cached shadow using scene render state. */
 };
