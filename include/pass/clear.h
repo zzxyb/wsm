@@ -3,7 +3,7 @@
 /**
  * @file        clear.h
  * @brief       Shared render pass clear interface.
- * @details     Defines opaque RGB clear options, backend dispatch, and
+ * @details     Defines RGBA clear options, backend dispatch, and
  *              a helper for computing the destination region.
  * @author      YaoBing Xiao
  * @date        2026-11-30
@@ -20,23 +20,16 @@
 #include <wlr/render/pass.h>
 
 /**
- * @brief Opaque sRGB clear color with components in [0, 1].
- */
-struct wlr_clear_color {
-	float r, g, b; /**< Red, green, and blue components, respectively. */
-};
-
-/**
- * @brief Destination and color for one opaque clear operation.
+ * @brief Destination and color for one clear operation.
  */
 struct wsm_render_clear_options {
 	struct wlr_box box; /**< Buffer-coordinate rectangle. An empty box selects the full target. */
-	struct wlr_clear_color color; /**< Opaque source color. */
+	struct wlr_render_color color; /**< Premultiplied RGBA clear color. */
 	const pixman_region32_t *clip; /**< Borrowed buffer-coordinate clip region, or NULL. */
 };
 
 /**
- * @brief Replaces a region of the render target with an opaque RGB color.
+ * @brief Replaces a region of the render target with an RGBA color.
  * @param pass Active wsm render pass.
  * @param options Destination geometry, color, and optional clipping.
  * @return true on success, including an empty region. Returns false for NULL

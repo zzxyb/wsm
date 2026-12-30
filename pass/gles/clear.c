@@ -26,7 +26,7 @@ bool wsm_gles2_render_pass_add_clear(struct wlr_render_pass *target,
 	if (count > 0) {
 		struct wsm_gles2_renderer *renderer = pass->buffer->renderer;
 		wsm_gles2_push_debug(renderer);
-		glClearColor(options->color.r, options->color.g, options->color.b, 1.0f);
+		glClearColor(options->color.r, options->color.g, options->color.b, options->color.a);
 		if (count == 1 && boxes[0].x1 == 0 && boxes[0].y1 == 0 &&
 				boxes[0].x2 == buffer->width && boxes[0].y2 == buffer->height) {
 			glClear(GL_COLOR_BUFFER_BIT);

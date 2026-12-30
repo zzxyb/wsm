@@ -16,7 +16,7 @@ bool wsm_pixman_render_pass_add_clear(struct wlr_render_pass *target,
 		.red = options->color.r * 0xFFFF,
 		.green = options->color.g * 0xFFFF,
 		.blue = options->color.b * 0xFFFF,
-		.alpha = 0xFFFF,
+		.alpha = options->color.a * 0xFFFF,
 	};
 
 	pixman_image_t *fill = pixman_image_create_solid_fill(&color);

@@ -19,7 +19,7 @@
 #include "pass/clear.h"
 
 /**
- * @brief Replaces pixels in a GLES2 render target with an opaque RGB color.
+ * @brief Replaces pixels in a GLES2 render target with an RGBA color.
  * @param pass Active wsm GLES2 render pass.
  * @param options Destination geometry, color, and optional clipping.
  * @return true on success, including an empty region, or false on failure.

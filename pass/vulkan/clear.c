@@ -40,7 +40,7 @@ bool wsm_vk_render_pass_add_clear(struct wlr_render_pass *target,
 			options->color.r,
 			options->color.g,
 			options->color.b,
-			1.0f,
+			options->color.a,
 		},
 	};
 	VkClearRect clear_rect = {
