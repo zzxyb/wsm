@@ -91,7 +91,9 @@ static void set_tex_matrix(GLint loc, enum wl_output_transform trans,
 }
 
 void wsm_gles2_render_pass_add_texture(struct wlr_render_pass *wlr_pass,
-		const struct wlr_render_texture_options *options, const float *radii) {
+		const struct wsm_render_texture_options *opts) {
+	const struct wlr_render_texture_options *options = &opts->base;
+	const float *radii = opts->radii;
 	struct wsm_gles2_render_pass *pass = wlr_gles2_render_pass_from_render_pass(wlr_pass);
 	struct wsm_gles2_renderer *renderer = pass->buffer->renderer;
 	struct wsm_gles2_texture *texture = wsm_gles2_texture_from_texture(options->texture);

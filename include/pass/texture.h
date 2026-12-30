@@ -14,15 +14,20 @@
 
 #include <wlr/render/pass.h>
 
+/** @brief Texture drawing options with rounded destination corners. */
+struct wsm_render_texture_options {
+	struct wlr_render_texture_options base; /**< Standard wlroots texture options. */
+	float radii[4]; /**< Top-left, top-right, bottom-left, bottom-right radii in target pixels. */
+};
+
 /**
  * @brief Draws a texture with destination-space corner radii.
  * @param pass Active render pass.
- * @param options Texture geometry, color, synchronization, and clipping options.
- * @param radii Top-left, top-right, bottom-left, bottom-right radii in target pixels.
+ * @param options Texture drawing options and destination-space corner radii.
  * @return true if the backend supports the draw, false otherwise.
  */
 bool wsm_render_pass_add_texture(struct wlr_render_pass *pass,
-	const struct wlr_render_texture_options *options, const float radii[static 4]);
+	const struct wsm_render_texture_options *options);
 
 /**
  * @brief Computes antialiased superellipse coverage for a destination pixel.

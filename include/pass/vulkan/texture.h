@@ -20,10 +20,9 @@
 /**
  * @brief Records a texture draw with destination-space rounded clipping.
  * @param target Active wsm Vulkan render pass.
- * @param options Texture geometry, blending, clipping, and optional synchronization.
- * @param radii Top-left, top-right, bottom-left, and bottom-right radii in target pixels.
+ * @param options Texture drawing options and destination-space corner radii.
  */
 void wsm_vk_render_pass_add_texture(struct wlr_render_pass *target,
-	const struct wlr_render_texture_options *options, const float radii[static 4]);
+	const struct wsm_render_texture_options *options);
 
 #endif // PASS_VULKAN_TEXTURE_H
